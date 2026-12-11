@@ -320,19 +320,13 @@ create policy "org_members_view_profiles" on profiles for select using (
 );
 create policy "profiles_update_own" on profiles for update using (auth.uid() = id);
 
--- Memberships: org members can view memberships in their org
-create policy "org_members_view_memberships" on memberships for select using (
-  exists (
-    select 1 from memberships m
-    where m.user_id = auth.uid() and m.organization_id = memberships.organization_id
-  )
-);
+-- Memberships: users can view their own membership rows
+create policy "org_members_view_memberships" on memberships for select using (user_id = auth.uid());
 -- Only super_admin / property_admin can manage memberships (via secure functions in practice)
 create policy "admins_manage_memberships" on memberships for all using (
   exists (
     select 1 from memberships m
     where m.user_id = auth.uid()
-      and m.organization_id = memberships.organization_id
       and m.role in ('super_admin','property_admin')
   )
 );
