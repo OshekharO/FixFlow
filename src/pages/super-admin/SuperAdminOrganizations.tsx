@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
-import { getOrganizations, getProperties, getMemberships } from '@/services/admin';
+import { getOrganizations, getProperties, getMemberships, createOrganization } from '@/services/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building2 } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
+import { toast } from '@/components/ui/toast';
 
 export default function SuperAdminOrganizations() {
   const [orgs, setOrgs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newSlug, setNewSlug] = useState('');
+  const [newStatus, setNewStatus] = useState('active');
 
   useEffect(() => {
     load();
@@ -41,6 +46,21 @@ export default function SuperAdminOrganizations() {
     }
   }
 
+  async function handleAdd() {
+    if (!newName || !newSlug) return;
+    try {
+      await createOrganization({ name: newName, slug: newSlug, status: newStatus });
+      toast.success('Organisation created');
+      setNewName('');
+      setNewSlug('');
+      setNewStatus('active');
+      setShowForm(false);
+      await load();
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to create organisation');
+    }
+  }
+
   return (
     <div className="container-px mx-auto py-8">
       <div className="flex items-center justify-between mb-6">
@@ -48,8 +68,37 @@ export default function SuperAdminOrganizations() {
           <h1 className="text-2xl font-bold text-slate-900">Organisations</h1>
           <p className="text-slate-600">Manage platform organisations</p>
         </div>
-        <Button variant="primary">Add Organisation</Button>
+        <Button variant="primary" onClick={() => setShowForm(!showForm)}>
+          <Plus className="w-3 h-3 mr-2" /> Add Organisation
+        </Button>
       </div>
+
+      {showForm && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="text-base">New Organisation</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-4 items-end">
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium text-slate-700">Name</label>
+              <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. GreenView Property Management" className="border rounded-md px-3 py-2 text-sm" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium text-slate-700">Slug</label>
+              <input value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="e.g. greenview" className="border rounded-md px-3 py-2 text-sm" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium text-slate-700">Status</label>
+              <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)} className="border rounded-md px-3 py-2 text-sm">
+                <option value="active">active</option>
+                <option value="inactive">inactive</option>
+              </select>
+            </div>
+            <Button variant="primary" onClick={handleAdd}>Create</Button>
+            <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

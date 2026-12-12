@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getResidents, updateMembershipRole } from '@/services/admin';
+import { getResidents, getAllUsers, createResident, updateMembershipRole } from '@/services/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,9 @@ export default function AdminResidents() {
   const { membership } = useAuth();
   const [residents, setResidents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [unassigned, setUnassigned] = useState<any[]>([]);
+  const [newUserId, setNewUserId] = useState('');
 
   useEffect(() => {
     if (!membership) return;
@@ -20,12 +23,26 @@ export default function AdminResidents() {
   async function load() {
     try {
       const orgId = membership!.organization_id;
-      const data = await getResidents(orgId);
+      const [data, all] = await Promise.all([getResidents(orgId), getAllUsers()]);
       setResidents(data ?? []);
+      setUnassigned((all ?? []).filter((u) => u.role === 'unknown'));
     } catch {
       toast.error('Failed to load residents');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleAdd() {
+    if (!membership || !newUserId) return;
+    try {
+      await createResident({ user_id: newUserId, organization_id: membership.organization_id });
+      toast.success('Resident added');
+      setNewUserId('');
+      setShowForm(false);
+      await load();
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to add resident');
     }
   }
 
@@ -38,10 +55,31 @@ export default function AdminResidents() {
           <h1 className="text-2xl font-bold text-slate-900">Resident Management</h1>
           <p className="text-slate-600">Manage residents in your property</p>
         </div>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" onClick={() => setShowForm(!showForm)}>
           <Plus className="w-3 h-3 mr-2" /> Add Resident
         </Button>
       </div>
+
+      {showForm && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="text-base">Add Resident</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-4 items-end">
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium text-slate-700">User</label>
+              <select value={newUserId} onChange={(e) => setNewUserId(e.target.value)} className="border rounded-md px-3 py-2 text-sm">
+                <option value="">Select a user</option>
+                {unassigned.map((u) => (
+                  <option key={u.id} value={u.id}>{u.full_name || u.email}</option>
+                ))}
+              </select>
+            </div>
+            <Button variant="primary" onClick={handleAdd}>Add</Button>
+            <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

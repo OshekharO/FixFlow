@@ -175,3 +175,15 @@ export async function getAllUsers() {
   for (const m of memberships ?? []) roleByUser[m.user_id] = m.role;
   return (profiles ?? []).map((p) => ({ ...p, role: roleByUser[p.id] ?? 'unknown' }));
 }
+
+export async function createOrganization(input: { name: string; slug: string; status?: string }) {
+  const { data, error } = await supabase.from('organizations').insert(input).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function createResident(input: { user_id: string; organization_id: string }) {
+  const { data, error } = await supabase.from('memberships').insert({ ...input, role: 'resident' }).select().single();
+  if (error) throw error;
+  return data;
+}
