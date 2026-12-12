@@ -7,7 +7,7 @@ export default function SuperAdminDashboard() {
   return (
     <div className="container-px mx-auto py-8">
       <h1 className="text-2xl font-bold text-slate-900 mb-6">Super Admin Dashboard</h1>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard title="Organisations" value="1" icon={Building2} />
         <StatCard title="Properties" value="1" icon={Building2} />
         <StatCard title="Total Users" value="12" icon={Users} />

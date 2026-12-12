@@ -60,7 +60,7 @@ export default function TechnicianDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard title="My Jobs" value={myJobs.length} icon={Ticket} />
         <StatCard title="Pending Acceptance" value={pending} icon={HardHat} />
         <StatCard title="In Progress" value={inProgress} icon={Clock} />

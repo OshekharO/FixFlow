@@ -59,6 +59,7 @@ function RequireAuth({ allowedRoles }: { allowedRoles?: string[] }) {
   const { session, membership, loading } = useAuth();
   if (loading) return null;
   if (!session) return <Navigate to="/login" replace />;
+  if (allowedRoles && !membership) return null;
   if (allowedRoles && !allowedRoles.includes(membership?.role ?? '')) {
     return <Navigate to="/resident/dashboard" replace />;
   }
@@ -70,9 +71,11 @@ function RequireAuth({ allowedRoles }: { allowedRoles?: string[] }) {
 }
 
 function RoleRedirect() {
-  const { membership, loading } = useAuth();
+  const { session, membership, loading } = useAuth();
   if (loading) return null;
-  const role = membership?.role;
+  if (!session) return <Navigate to="/login" replace />;
+  if (!membership) return null;
+  const role = membership.role;
   if (role === 'super_admin') return <Navigate to="/super-admin/dashboard" replace />;
   if (role === 'property_admin') return <Navigate to="/admin/dashboard" replace />;
   if (role === 'technician') return <Navigate to="/technician/dashboard" replace />;
