@@ -43,7 +43,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
 
   return (
     <aside
-      className={`fixed left-0 top-0 h-full w-64 bg-slate-900 text-white border-r border-slate-800 z-40 transform transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
+      className={`fixed left-0 top-0 h-full w-64 bg-slate-900 text-white border-r border-slate-800 z-40 transform transition-transform duration-300 flex flex-col ${open ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
     >
       <div className="flex items-center justify-between h-16 px-4 border-b border-slate-800">
         <Link to="/" className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
         </button>
       </div>
 
-      <nav className="mt-4 px-3 space-y-1">
+      <nav className="mt-4 px-3 space-y-1 flex-1 overflow-y-auto">
         {items.map((item) => {
           const Active = item.icon;
           const href = typeof item.href === 'function' ? item.href(role || '') : item.href;
@@ -76,7 +76,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
         })}
       </nav>
 
-      <div className="absolute bottom-0 w-full border-t border-slate-800 p-4">
+      <div className="border-t border-slate-800 p-4">
         <div className="px-3">
           {user?.email && (
             <div className="text-xs text-slate-400 truncate mb-2">{user.email}</div>

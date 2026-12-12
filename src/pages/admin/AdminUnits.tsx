@@ -22,10 +22,12 @@ export default function AdminUnits() {
 
   async function loadBuildings() {
     try {
-      const data = await getBuildings();
+      const data = await getBuildings(membership!.organization_id);
       setBuildings(data ?? []);
     } catch {
       toast.error('Failed to load buildings');
+    } finally {
+      setLoading(false);
     }
   }
 
