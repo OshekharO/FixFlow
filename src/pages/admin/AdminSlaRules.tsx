@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getSlaRules, createSlaRule } from '@/services/admin';
+import { getSlaRules, createSlaRule, getPropertyIdByOrganizationId } from '@/services/admin';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +23,8 @@ export default function AdminSlaRules() {
   async function load() {
     try {
       const orgId = membership!.organization_id;
-      const data = await getSlaRules(orgId);
+      const propertyId = await getPropertyIdByOrganizationId(orgId);
+      const data = await getSlaRules(propertyId ?? undefined);
       setRules(data ?? []);
     } catch {
       toast.error('Failed to load SLA rules');
@@ -35,7 +36,9 @@ export default function AdminSlaRules() {
   async function handleAdd() {
     if (!membership || !priority || !minutes) return;
     try {
-      await createSlaRule({ property_id: membership.organization_id, priority, resolution_minutes: Number(minutes) });
+      const propertyId = await getPropertyIdByOrganizationId(membership.organization_id);
+      if (!propertyId) throw new Error('No property found for this organization');
+      await createSlaRule({ property_id: propertyId, priority, resolution_minutes: Number(minutes) });
       toast.success('SLA rule added');
       setMinutes('');
       await load();

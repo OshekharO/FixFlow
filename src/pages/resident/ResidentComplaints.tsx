@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getComplaints } from '@/services/complaints';
+import { getPropertyIdByOrganizationId } from '@/services/admin';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,8 +38,9 @@ export default function ResidentComplaints() {
     setLoading(true);
     try {
       const orgId = membership!.organization_id;
+      const propertyId = await getPropertyIdByOrganizationId(orgId);
       const data = await getComplaints({
-        property_id: orgId,
+        property_id: propertyId ?? undefined,
         reported_by: profile?.id,
         status: statusFilter === 'all' ? undefined : statusFilter,
         priority: priorityFilter === 'all' ? undefined : priorityFilter,

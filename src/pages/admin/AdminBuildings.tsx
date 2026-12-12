@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getBuildings, createBuilding } from '@/services/admin';
+import { getBuildings, createBuilding, getPropertyIdByOrganizationId } from '@/services/admin';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,8 @@ export default function AdminBuildings() {
 
   async function load() {
     try {
-      const data = await getBuildings(membership!.organization_id);
+      const propertyId = await getPropertyIdByOrganizationId(membership!.organization_id);
+      const data = await getBuildings(propertyId ?? undefined);
       setBuildings(data ?? []);
     } catch {
       toast.error('Failed to load buildings');
@@ -32,7 +33,9 @@ export default function AdminBuildings() {
   async function handleAdd() {
     if (!name || !membership) return;
     try {
-      await createBuilding({ property_id: membership!.organization_id, name });
+      const propertyId = await getPropertyIdByOrganizationId(membership!.organization_id);
+      if (!propertyId) throw new Error('No property found for this organization');
+      await createBuilding({ property_id: propertyId, name });
       toast.success('Building added');
       setName('');
       await load();

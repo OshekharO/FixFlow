@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { createComplaint, getCategories } from '@/services/complaints';
+import { getPropertyIdByOrganizationId } from '@/services/admin';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -45,8 +46,10 @@ export default function NewComplaint() {
     if (!profile || !membership) return;
     setLoading(true);
     try {
+      const propertyId = await getPropertyIdByOrganizationId(membership.organization_id);
+      if (!propertyId) throw new Error('No property found for this organization');
       await createComplaint({
-        property_id: membership.organization_id,
+        property_id: propertyId,
         reported_by: profile.id,
         category_id: data.category_id,
         building_id: data.building_id,

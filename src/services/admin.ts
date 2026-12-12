@@ -16,6 +16,16 @@ export async function getProperties() {
   return data as Property[];
 }
 
+export async function getPropertyIdByOrganizationId(orgId: string) {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('id')
+    .eq('organization_id', orgId)
+    .limit(1);
+  if (error) throw error;
+  return data?.[0]?.id ?? null;
+}
+
 export async function getBuildings(propertyId?: string) {
   let q = supabase.from('buildings').select('*').order('name');
   if (propertyId) q = q.eq('property_id', propertyId);

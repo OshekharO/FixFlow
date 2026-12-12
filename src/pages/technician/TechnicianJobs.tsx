@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getComplaints } from '@/services/complaints';
+import { getPropertyIdByOrganizationId } from '@/services/admin';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +33,8 @@ export default function TechnicianJobs() {
   async function load() {
     try {
       const orgId = membership!.organization_id;
-      const data = await getComplaints({ property_id: orgId });
+      const propertyId = await getPropertyIdByOrganizationId(orgId);
+      const data = await getComplaints({ property_id: propertyId ?? undefined });
       setJobs(data ?? []);
     } catch {
       // silent

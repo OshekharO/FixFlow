@@ -13,7 +13,7 @@ const navItems: { label: string; icon: any; roles: string[]; href: (role: string
   } },
   { label: 'Complaints', icon: Ticket, roles: ['resident', 'property_admin', 'technician'], href: (role) => role === 'property_admin' ? '/admin/complaints' : '/resident/complaints' },
   { label: 'Jobs', icon: Ticket, roles: ['technician'], href: () => '/technician/jobs' },
-  { label: 'Notifications', icon: Bell, roles: ['resident', 'property_admin'], href: () => '/resident/notifications' },
+  { label: 'Notifications', icon: Bell, roles: ['resident'], href: () => '/resident/notifications' },
   { label: 'Notifications', icon: Bell, roles: ['technician'], href: () => '/technician/notifications' },
   { label: 'Notifications', icon: Bell, roles: ['property_admin'], href: () => '/admin/notifications' },
   { label: 'Technicians', icon: User, roles: ['property_admin'], href: () => '/admin/technicians' },

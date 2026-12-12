@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getEscalationRules, createEscalationRule } from '@/services/admin';
+import { getEscalationRules, createEscalationRule, getPropertyIdByOrganizationId } from '@/services/admin';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +23,8 @@ export default function AdminEscalationRules() {
   async function load() {
     try {
       const orgId = membership!.organization_id;
-      const data = await getEscalationRules(orgId);
+      const propertyId = await getPropertyIdByOrganizationId(orgId);
+      const data = await getEscalationRules(propertyId ?? undefined);
       setRules(data ?? []);
     } catch {
       toast.error('Failed to load escalation rules');
@@ -35,7 +36,9 @@ export default function AdminEscalationRules() {
   async function handleAdd() {
     if (!membership || !minutes) return;
     try {
-      await createEscalationRule({ property_id: membership.organization_id, overdue_minutes: Number(minutes), target_role: targetRole });
+      const propertyId = await getPropertyIdByOrganizationId(membership.organization_id);
+      if (!propertyId) throw new Error('No property found for this organization');
+      await createEscalationRule({ property_id: propertyId, overdue_minutes: Number(minutes), target_role: targetRole });
       toast.success('Escalation rule added');
       setMinutes('');
       await load();
