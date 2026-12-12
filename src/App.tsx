@@ -55,13 +55,26 @@ import SuperAdminOrganizations from '@/pages/super-admin/SuperAdminOrganizations
 import SuperAdminUsers from '@/pages/super-admin/SuperAdminUsers';
 import SuperAdminSettings from '@/pages/super-admin/SuperAdminSettings';
 
+function defaultDashboardPath(role: string): string {
+  switch (role) {
+    case 'super_admin':
+      return '/super-admin/dashboard';
+    case 'property_admin':
+      return '/admin/dashboard';
+    case 'technician':
+      return '/technician/dashboard';
+    default:
+      return '/resident/dashboard';
+  }
+}
+
 function RequireAuth({ allowedRoles }: { allowedRoles?: string[] }) {
   const { session, membership, loading } = useAuth();
   if (loading) return null;
   if (!session) return <Navigate to="/login" replace />;
   if (allowedRoles && !membership) return null;
   if (allowedRoles && !allowedRoles.includes(membership?.role ?? '')) {
-    return <Navigate to="/resident/dashboard" replace />;
+    return <Navigate to={defaultDashboardPath(membership.role)} replace />;
   }
   return (
     <MainLayout>
