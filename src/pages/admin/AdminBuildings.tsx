@@ -20,8 +20,7 @@ export default function AdminBuildings() {
 
   async function load() {
     try {
-      const propertyId = await getPropertyIdByOrganizationId(membership!.organization_id);
-      const data = await getBuildings(propertyId ?? undefined);
+      const data = await getBuildings();
       setBuildings(data ?? []);
     } catch {
       toast.error('Failed to load buildings');

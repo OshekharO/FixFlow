@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useToast } from '@/components/ui/toast';
 import { getComplaints, getNotifications } from '@/services/complaints';
-import { getPropertyIdByOrganizationId } from '@/services/admin';
+
 
 type StatusBadge = { variant: 'default' | 'primary' | 'success' | 'warning' | 'error' | 'slate'; label: string };
 
@@ -37,10 +37,8 @@ export default function ResidentDashboard() {
 
   async function loadData() {
     try {
-      const orgId = membership!.organization_id;
-      const propertyId = await getPropertyIdByOrganizationId(orgId);
       const [cRes, nRes] = await Promise.all([
-        getComplaints({ property_id: propertyId ?? undefined, reported_by: profile?.id }),
+        getComplaints({ reported_by: profile?.id }),
         getNotifications(profile?.id ?? ''),
       ]);
       setComplaints(cRes ?? []);

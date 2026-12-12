@@ -22,9 +22,7 @@ export default function AdminEscalationRules() {
 
   async function load() {
     try {
-      const orgId = membership!.organization_id;
-      const propertyId = await getPropertyIdByOrganizationId(orgId);
-      const data = await getEscalationRules(propertyId ?? undefined);
+      const data = await getEscalationRules();
       setRules(data ?? []);
     } catch {
       toast.error('Failed to load escalation rules');

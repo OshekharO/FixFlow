@@ -22,9 +22,7 @@ export default function AdminSlaRules() {
 
   async function load() {
     try {
-      const orgId = membership!.organization_id;
-      const propertyId = await getPropertyIdByOrganizationId(orgId);
-      const data = await getSlaRules(propertyId ?? undefined);
+      const data = await getSlaRules();
       setRules(data ?? []);
     } catch {
       toast.error('Failed to load SLA rules');

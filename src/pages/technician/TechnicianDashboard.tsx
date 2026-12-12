@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getComplaints } from '@/services/complaints';
-import { getPropertyIdByOrganizationId } from '@/services/admin';
+
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from 'react-router-dom';
@@ -32,11 +32,7 @@ export default function TechnicianDashboard() {
 
   async function load() {
     try {
-      const orgId = membership!.organization_id;
-      const propertyId = await getPropertyIdByOrganizationId(orgId);
-      const data = await getComplaints({
-        property_id: propertyId ?? undefined,
-      });
+      const data = await getComplaints({});
       setJobs(data ?? []);
     } catch {
       // silent

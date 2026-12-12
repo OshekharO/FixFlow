@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getBuildings, getUnits, createUnit, getPropertyIdByOrganizationId } from '@/services/admin';
+import { getBuildings, getUnits, createUnit } from '@/services/admin';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,8 +22,7 @@ export default function AdminUnits() {
 
   async function loadBuildings() {
     try {
-      const propertyId = await getPropertyIdByOrganizationId(membership!.organization_id);
-      const data = await getBuildings(propertyId ?? undefined);
+      const data = await getBuildings();
       setBuildings(data ?? []);
     } catch {
       toast.error('Failed to load buildings');

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getComplaints } from '@/services/complaints';
-import { getAnalytics, getProperties, getTechnicians, getPropertyIdByOrganizationId } from '@/services/admin';
+import { getAnalytics, getProperties, getTechnicians } from '@/services/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,11 +33,9 @@ export default function AdminDashboard() {
 
   async function load() {
     try {
-      const orgId = membership!.organization_id;
-      const propertyId = await getPropertyIdByOrganizationId(orgId);
       const [comps, analytics] = await Promise.all([
-        getComplaints({ property_id: propertyId ?? undefined }),
-        getAnalytics(propertyId ?? undefined),
+        getComplaints({}),
+        getAnalytics(),
       ]);
       setComplaints(comps ?? []);
       const analyticsList = (analytics ?? []) as any[];
