@@ -72,9 +72,11 @@ function RequireAuth({ allowedRoles }: { allowedRoles?: string[] }) {
   const { session, membership, loading } = useAuth();
   if (loading) return null;
   if (!session) return <Navigate to="/login" replace />;
-  if (allowedRoles && !membership) return null;
-  if (allowedRoles && !allowedRoles.includes(membership?.role ?? '')) {
-    return <Navigate to={defaultDashboardPath(membership.role)} replace />;
+  if (allowedRoles) {
+    if (!membership) return null;
+    if (!allowedRoles.includes(membership.role)) {
+      return <Navigate to={defaultDashboardPath(membership.role)} replace />;
+    }
   }
   return (
     <MainLayout>
