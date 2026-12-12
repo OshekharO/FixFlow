@@ -5,15 +5,31 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const navItems = [
-  { label: 'Dashboard', href: '/resident/dashboard', icon: LayoutDashboard, roles: ['resident', 'property_admin', 'technician', 'super_admin'] },
-  { label: 'Complaints', href: '/resident/complaints', icon: Ticket, roles: ['resident', 'property_admin', 'technician'] },
-  { label: 'Jobs', href: '/technician/jobs', icon: Ticket, roles: ['technician'] },
-  { label: 'Technicians', href: '/admin/technicians', icon: User, roles: ['property_admin'] },
-  { label: 'Residents', href: '/admin/residents', icon: User, roles: ['property_admin'] },
-  { label: 'Buildings', href: '/admin/buildings', icon: Building2, roles: ['property_admin'] },
-  { label: 'Analytics', href: '/admin/analytics', icon: BarChart3, roles: ['property_admin', 'super_admin'] },
-  { label: 'Settings', href: '/admin/settings', icon: Settings, roles: ['property_admin', 'super_admin'] },
+const navItems: { label: string; icon: any; roles: string[]; href: (role: string) => string }[] = [
+  { label: 'Dashboard', icon: LayoutDashboard, roles: ['resident', 'property_admin', 'technician', 'super_admin'], href: (role) => {
+      if (role === 'property_admin') return '/admin/dashboard';
+      if (role === 'technician') return '/technician/dashboard';
+      return '/resident/dashboard';
+  } },
+  { label: 'Complaints', icon: Ticket, roles: ['resident', 'property_admin', 'technician'], href: (role) => role === 'property_admin' ? '/admin/complaints' : '/resident/complaints' },
+  { label: 'Jobs', icon: Ticket, roles: ['technician'], href: () => '/technician/jobs' },
+  { label: 'Notifications', icon: Bell, roles: ['resident', 'property_admin'], href: () => '/resident/notifications' },
+  { label: 'Notifications', icon: Bell, roles: ['technician'], href: () => '/technician/notifications' },
+  { label: 'Notifications', icon: Bell, roles: ['property_admin', 'super_admin'], href: () => '/admin/notifications' },
+  { label: 'Technicians', icon: User, roles: ['property_admin', 'super_admin'], href: () => '/admin/technicians' },
+  { label: 'Residents', icon: User, roles: ['property_admin', 'super_admin'], href: () => '/admin/residents' },
+  { label: 'Buildings', icon: Building2, roles: ['property_admin', 'super_admin'], href: () => '/admin/buildings' },
+  { label: 'Units', icon: Building2, roles: ['property_admin', 'super_admin'], href: () => '/admin/units' },
+  { label: 'Properties', icon: Building2, roles: ['property_admin', 'super_admin'], href: () => '/admin/properties' },
+  { label: 'Categories', icon: LayoutDashboard, roles: ['property_admin', 'super_admin'], href: () => '/admin/categories' },
+  { label: 'SLA Rules', icon: BarChart3, roles: ['property_admin', 'super_admin'], href: () => '/admin/sla-rules' },
+  { label: 'Escalation Rules', icon: BarChart3, roles: ['property_admin', 'super_admin'], href: () => '/admin/escalation-rules' },
+  { label: 'Recurring Issues', icon: BarChart3, roles: ['property_admin', 'super_admin'], href: () => '/admin/recurring-issues' },
+  { label: 'Audit Logs', icon: BarChart3, roles: ['property_admin', 'super_admin'], href: () => '/admin/audit-logs' },
+  { label: 'Analytics', icon: BarChart3, roles: ['property_admin', 'super_admin'], href: () => '/admin/analytics' },
+  { label: 'Settings', icon: Settings, roles: ['property_admin', 'super_admin'], href: (role) => role === 'property_admin' ? '/admin/settings' : '/super-admin/settings' },
+  { label: 'Organizations', icon: Building2, roles: ['super_admin'], href: () => '/super-admin/organizations' },
+  { label: 'Platform Users', icon: User, roles: ['super_admin'], href: () => '/super-admin/users' },
 ];
 
 export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
@@ -42,13 +58,12 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
       <nav className="mt-4 px-3 space-y-1">
         {items.map((item) => {
           const Active = item.icon;
-          const isActive = location.pathname.startsWith(item.href) && item.href !== '/resident/dashboard'
-            ? location.pathname === item.href
-            : location.pathname === item.href;
+          const href = typeof item.href === 'function' ? item.href(role || '') : item.href;
+          const isActive = location.pathname === href;
           return (
             <Link
               key={item.label}
-              to={item.href}
+              to={href}
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                 isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white',

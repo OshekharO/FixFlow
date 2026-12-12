@@ -138,7 +138,7 @@ export default function App() {
           </Route>
 
           {/* Admin */}
-          <Route path="/admin/*" element={<RequireAuth allowedRoles={['property_admin']} />}>
+          <Route path="/admin/*" element={<RequireAuth allowedRoles={['property_admin', 'super_admin']} />}>
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="complaints" element={<AdminComplaints />} />
             <Route path="complaints/:id" element={<AdminComplaintDetail />} />

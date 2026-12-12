@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getOrganizations, getProperties, getMemberships, createOrganization } from '@/services/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -133,7 +134,7 @@ export default function SuperAdminOrganizations() {
                         <Badge status={o.status === 'active' ? 'success' : 'error'}>{o.status}</Badge>
                       </td>
                       <td className="py-3 text-right">
-                        <Button variant="outline" size="sm">Manage</Button>
+                        <Link to="/admin/properties" className="text-sm text-primary-600 hover:underline">Manage</Link>
                       </td>
                     </tr>
                   ))}
