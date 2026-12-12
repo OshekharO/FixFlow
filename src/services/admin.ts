@@ -153,3 +153,25 @@ export async function getAnalytics(propertyId?: string) {
   if (error) throw error;
   return data;
 }
+
+export async function getOrganizations() {
+  const { data, error } = await supabase.from('organizations').select('*').order('name');
+  if (error) throw error;
+  return data as any[];
+}
+
+export async function getMemberships() {
+  const { data, error } = await supabase.from('memberships').select('organization_id, user_id, role');
+  if (error) throw error;
+  return data as any[];
+}
+
+export async function getAllUsers() {
+  const { data: profiles, error: pErr } = await supabase.from('profiles').select('*').order('full_name');
+  if (pErr) throw pErr;
+  const { data: memberships, error: mErr } = await supabase.from('memberships').select('user_id, role');
+  if (mErr) throw mErr;
+  const roleByUser: Record<string, string> = {};
+  for (const m of memberships ?? []) roleByUser[m.user_id] = m.role;
+  return (profiles ?? []).map((p) => ({ ...p, role: roleByUser[p.id] ?? 'unknown' }));
+}
