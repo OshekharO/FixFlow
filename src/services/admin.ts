@@ -187,3 +187,28 @@ export async function createResident(input: { user_id: string; organization_id: 
   if (error) throw error;
   return data;
 }
+
+export async function getEmailPreferences(userId: string) {
+  const { data, error } = await supabase.from('email_preferences').select('*').eq('user_id', userId).limit(1);
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
+
+export async function updateEmailPreference(
+  userId: string,
+  patch: { email_enabled?: boolean; complaint_updates_enabled?: boolean },
+) {
+  const { data, error } = await supabase.from('email_preferences').update(patch).eq('user_id', userId).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function createEmailPreference(input: { user_id: string }) {
+  const { data, error } = await supabase.from('email_preferences').insert({
+    user_id: input.user_id,
+    email_enabled: true,
+    complaint_updates_enabled: true,
+  }).select().single();
+  if (error) throw error;
+  return data;
+}
